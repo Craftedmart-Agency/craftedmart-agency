@@ -97,11 +97,22 @@ const Banner = () => {
             <Link href="#contactme">
               <Button text="Free Consult" />
             </Link>
-            <Link href="/websites">
-              <div className="border border-teal-400/20 text-gray-400 hover:bg-teal-400 hover:text-black px-12 py-[10px] rounded transition-all duration-300 font-semibold">
+            <button
+              onClick={() => {
+                // Data Layer-এ ইভেন্ট পুশ করা
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({
+                  event: "view_projects_click",
+                  button_name: "View Projects",
+                  page_path: window.location.pathname,
+                  timestamp: new Date().toISOString(),
+                });
+                window.location.href = "/websites";
+              }}
+              className="border border-teal-400/20 text-gray-400 hover:bg-teal-400 hover:text-black px-12 py-[10px] rounded transition-all duration-300 font-semibold cursor-pointer"
+            >
               VIEW PROJECTS
-              </div>
-            </Link>
+            </button>
           </div>
         </div>
 
