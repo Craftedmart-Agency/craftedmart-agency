@@ -38,7 +38,7 @@ export default function RootLayout({
           fetchPriority="high"
         />
       </head>
-      <GoogleTagManager gtmId="GTM-P3XBFD4H" />
+      <GoogleTagManager gtmId="GTM-PPRWMG8N"/>
       <body
         className={`${poppins.className} antialiased mt-24 bg-[url('/background.png')] bg-cover bg-center bg-no-repeat bg-fixed top-6 z-20`}
       >
