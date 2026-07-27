@@ -160,7 +160,9 @@ export default function Dashboard() {
                 />
               ) : (
                 <div className="w-10 h-10 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold ring-2 ring-indigo-500/50">
-                  {user?.displayName ? user.displayName.slice(0, 1).toUpperCase() : "C"}
+                  {user?.displayName
+                    ? user.displayName.slice(0, 1).toUpperCase()
+                    : "C"}
                 </div>
               )}
               <div className="hidden sm:block text-left">
@@ -179,7 +181,9 @@ export default function Dashboard() {
         {/* Dashboard Body */}
         <div className="p-8 space-y-8">
           {/* ================= STATS CARDS ROW ================= */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          <div
+            className={`${user?.role === "normal user" ? "grid grid-cols-1 blur sm:grid-cols-2 lg:grid-cols-5 gap-5" : "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"}`}
+          >
             <StatCard
               title="Projects Running"
               value="7"
@@ -225,7 +229,9 @@ export default function Dashboard() {
           {/* ================= GRID SECTION 1 (Tasks & Goals) ================= */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* My Tasks */}
-            <div className="lg:col-span-7 bg-[#1E293B] rounded-2xl p-6 border border-gray-800 shadow-sm">
+            <div
+              className={` user.role === "normal user" ? blur : lg:col-span-7 bg-[#1E293B]  border-2 border-red-500 rounded-2xl p-6 border border-gray-800 shadow-sm`}
+            >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-bold text-base text-white">My Tasks</h2>
                 <button className="text-xs bg-indigo-500/10 text-indigo-400 px-3 py-1.5 rounded-lg font-semibold hover:bg-indigo-500/20 transition">
@@ -461,7 +467,7 @@ export default function Dashboard() {
               </div>
 
               {/* Live Chat */}
-              <div className="bg-[#1E293B] rounded-2xl p-6 border border-gray-800 shadow-sm">
+              <div className={`user.role == "normal user" ? blur : bg-[#1E293B] rounded-2xl p-6 border border-gray-800 shadow-sm`}>
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="font-bold text-base text-white">Live Chat</h2>
                   <button className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-indigo-500 transition">
@@ -526,7 +532,7 @@ export default function Dashboard() {
                   <div className="bg-[#0F172A] p-3 rounded-xl border border-gray-800">
                     <div className="flex items-center space-x-1.5 text-purple-400 text-[11px] font-medium mb-1">
                       <Check className="w-3 h-3" />
-                      <span>Total Work</span>
+                      {user?.role == "normal user" ? <span>Total Spend</span> : <span>Total Work</span>}
                     </div>
                     <p className="font-bold text-sm text-white">7h 30m</p>
                   </div>
