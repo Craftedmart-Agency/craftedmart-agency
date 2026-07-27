@@ -6,7 +6,7 @@ import Footer from "./components/Footer";
 import LoadingProvider from "./providers/LoadingProvider";
 import { AuthProvider } from "./context/AuthContext";
 import { ModalProvider } from "./components/Modal/ModalProvider";
-import WhatsAppButton from './components/WhatsappButton';
+import WhatsAppButton from "./components/WhatsappButton";
 import "./globals.css";
 export const metadata: Metadata = {
   title: "Craftedmart Agency",
@@ -38,7 +38,7 @@ export default function RootLayout({
           fetchPriority="high"
         />
       </head>
-      <GoogleTagManager gtmId="GTM-PPRWMG8N"/>
+      <GoogleTagManager gtmId="GTM-PPRWMG8N" />
       <body
         className={`${poppins.className} antialiased mt-24 bg-[url('/background.png')] bg-cover bg-center bg-no-repeat bg-fixed top-6 z-20`}
       >
