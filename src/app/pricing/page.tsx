@@ -59,7 +59,7 @@ const packages = [
 
 export default function PricingPlans() {
   return (
-    <div className="bg-black py-20 px-4 min-h-screen">
+    <div className="bg-black py-20 px-4 min-h-screen space-y-10">
       <h2 className="text-3xl md:text-5xl font-bold text-center mb-24 text-white uppercase tracking-wider">
         Pricing & Packages
       </h2>

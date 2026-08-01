@@ -59,8 +59,8 @@ export default function ContactSection() {
     const formData = new FormData(e.currentTarget);
     const data = {
       firstName: formData.get("firstName"),
-      lastName: formData.get("lastName"),
-      companyName: formData.get("companyName"),
+      type: formData.get("lastName"),
+      projectTimeline: formData.get("companyName"),
       email: formData.get("email"),
       phone: formData.get("phone"),
       message: formData.get("message"),
@@ -144,8 +144,8 @@ export default function ContactSection() {
 
         {/* Right Side: Form */}
         <div className="bg-gradient-to-br from-gray-900 to-black rounded-lg p-8 shadow-2xl border border-gray-800">
-          <h3 className="text-xl font-bold mb-6 text-center text-white">
-            Make a Free Consulting
+          <h3 className="text-sm font-bold mb-6 text-center text-white/90 uppercase tracking-wider">
+            <span className="text-orange-600">Requirements</span> Of Project You Plan!
           </h3>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -153,7 +153,7 @@ export default function ContactSection() {
               <input
                 name="firstName"
                 required
-                placeholder="First Name"
+                placeholder="Company Name"
                 className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
               />
               <input
