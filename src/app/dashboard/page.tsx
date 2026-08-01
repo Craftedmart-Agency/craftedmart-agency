@@ -170,7 +170,7 @@ export default function Dashboard() {
                   {user?.displayName}
                 </p>
                 <p className="text-[10px] text-indigo-400 font-medium">
-                  Developer
+                  Basic User
                 </p>
               </div>
               <ChevronDown className="w-4 h-4 text-gray-400" />
@@ -230,7 +230,7 @@ export default function Dashboard() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* My Tasks */}
             <div
-              className={` user.role === "normal user" ? blur : lg:col-span-7 bg-[#1E293B]  border-2 border-red-500 rounded-2xl p-6 border border-gray-800 shadow-sm`}
+              className={` user.role === "normal user" ? blur : lg:col-span-7 bg-[#1E293B] rounded-2xl p-6 border border-gray-800 shadow-sm`}
             >
               <div className="flex items-center justify-between mb-6">
                 <h2 className="font-bold text-base text-white">My Tasks</h2>
@@ -435,21 +435,28 @@ export default function Dashboard() {
 
                 <div className="space-y-4">
                   <TeamMember
+                    name="Mohammed Shakil"
+                    role="Developer"
+                    status="Online"
+                    statusColor="bg-emerald-500"
+                    img="/public/shakil.png"
+                  />
+                  <TeamMember
                     name="Ridoan Hasan"
-                    role="Designer"
+                    role="Developer"
                     status="Online"
                     statusColor="bg-emerald-500"
                     img="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=100"
                   />
                   <TeamMember
-                    name="Saiful Islam"
-                    role="Developer"
+                    name="Mohammed Saidul"
+                    role="Marketing Manager"
                     status="Online"
                     statusColor="bg-emerald-500"
-                    img="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&q=80&w=100"
+                    img="/public/saidul.png"
                   />
                   <TeamMember
-                    name="Jannatul Bristi"
+                    name="Humairah Hafsa Mimi"
                     role="Content Creator"
                     status="Away"
                     statusColor="bg-amber-500"
@@ -467,7 +474,9 @@ export default function Dashboard() {
               </div>
 
               {/* Live Chat */}
-              <div className={`user.role == "normal user" ? blur : bg-[#1E293B] rounded-2xl p-6 border border-gray-800 shadow-sm`}>
+              <div
+                className={`user.role == "normal user" ? blur : bg-[#1E293B] rounded-2xl p-6 border border-gray-800 shadow-sm`}
+              >
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="font-bold text-base text-white">Live Chat</h2>
                   <button className="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-semibold hover:bg-indigo-500 transition">
@@ -532,7 +541,11 @@ export default function Dashboard() {
                   <div className="bg-[#0F172A] p-3 rounded-xl border border-gray-800">
                     <div className="flex items-center space-x-1.5 text-purple-400 text-[11px] font-medium mb-1">
                       <Check className="w-3 h-3" />
-                      {user?.role == "normal user" ? <span>Total Spend</span> : <span>Total Work</span>}
+                      {user?.role == "normal user" ? (
+                        <span>Total Spend</span>
+                      ) : (
+                        <span>Total Work</span>
+                      )}
                     </div>
                     <p className="font-bold text-sm text-white">7h 30m</p>
                   </div>

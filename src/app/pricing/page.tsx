@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import ContactSection from "../components/ContactSection";
 
 const packages = [
   {
@@ -142,6 +143,7 @@ export default function PricingPlans() {
           </div>
         ))}
       </div>
+      <ContactSection />
     </div>
   );
 }

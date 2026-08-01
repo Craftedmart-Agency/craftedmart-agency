@@ -19,7 +19,7 @@ export default function ContactSection() {
     {
       title: "What kind of development services does Craftedmart Agency offer?",
       content:
-        "At Craftedmart Agency, We develop any platform you want to build. From designing custom websites to CMS-based sites, Our Website Developer in Bangladesh can help you to develop any of these websites that will be responsible and functional. For website development, we use popular frameworks like WordPress, Laravel, and Node.js.",
+        "At Craftedmart Agency, We develop any platform you want to build. From designing custom websites to CMS-based sites, Our Website Developer in Bangladesh can help you to develop any of these websites that will be responsible and functional. For website development, we use popular frameworks like Next.js, Laravel, and Node.js.",
     },
     {
       title: "How secure will my website be?",
@@ -108,7 +108,7 @@ export default function ContactSection() {
               href="tel:+8801815149399"
               className="inline-block border border-teal-400 text-teal-400 font-semibold px-3 md:px-6 py-3 rounded hover:bg-teal-400 hover:text-black transition"
             >
-              Call Us Now: +880 1815 149399
+              Call Us Now: +880 1633317934
             </Link>
           </div>
 
@@ -158,13 +158,13 @@ export default function ContactSection() {
               />
               <input
                 name="lastName"
-                placeholder="Last Name"
+                placeholder="Website Type"
                 className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
               />
             </div>
             <input
               name="companyName"
-              placeholder="Company/Organization"
+              placeholder="Project Timeline {in weeks}"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
             />
             <input
@@ -177,14 +177,14 @@ export default function ContactSection() {
             <input
               name="phone"
               type="tel"
-              placeholder="Phone"
+              placeholder="Whatsapp Number"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
             />
             <textarea
               name="message"
               rows={4}
               required
-              placeholder="Message"
+              placeholder="Detailed Requirements"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400 resize-none"
             />
 
