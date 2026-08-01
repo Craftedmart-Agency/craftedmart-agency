@@ -7,7 +7,7 @@ const packages = [
     name: "Starter Web Pack",
     price: "৳6,999",
     regularPrice: "৳11,999", // রেগুলার প্রাইস যোগ করা হলো
-    offerNote: "July Offer Only", // অফার নোট যোগ করা হলো
+    offerNote: "August Offer Only", // অফার নোট যোগ করা হলো
     gradient: "from-[#45CAFF] to-[#0147FF]",
     buttonText: "Get Started",
     buttonBg: "bg-[#111827]",
