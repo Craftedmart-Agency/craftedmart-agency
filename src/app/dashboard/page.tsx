@@ -439,7 +439,7 @@ export default function Dashboard() {
                     role="Developer"
                     status="Online"
                     statusColor="bg-emerald-500"
-                    img="/public/shakil.png"
+                    img="/shakil.png"
                   />
                   <TeamMember
                     name="Ridoan Hasan"
@@ -453,22 +453,22 @@ export default function Dashboard() {
                     role="Marketing Manager"
                     status="Online"
                     statusColor="bg-emerald-500"
-                    img="/public/saidul.png"
+                    img="/saidul.png"
                   />
                   <TeamMember
                     name="Humairah Hafsa Mimi"
                     role="Content Creator"
                     status="Away"
                     statusColor="bg-amber-500"
-                    img="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100"
+                    img="/mimi.jpeg"
                   />
                   <TeamMember
-                    name="Tanvir Ahmed"
+                    name="Sania Prodhan"
                     role="Marketing"
                     status="Offline"
                     statusColor="bg-gray-600"
                     subText="Last seen 2h ago"
-                    img="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100"
+                    img="/sania.jpeg"
                   />
                 </div>
               </div>
