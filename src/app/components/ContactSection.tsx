@@ -145,7 +145,7 @@ export default function ContactSection() {
         {/* Right Side: Form */}
         <div className="bg-gradient-to-br from-gray-900 to-black rounded-lg p-8 shadow-2xl border border-gray-800">
           <h3 className="text-sm font-bold mb-6 text-center text-white/90 uppercase tracking-wider">
-            <span className="text-orange-600">Requirements</span> Of Project You Plan!
+            আপনার <span className="text-orange-600"> ওয়েবসাইট </span> প্রজেক্টের প্রাথমিক বুকিং সম্পন্ন করুন!
           </h3>
 
           <form className="space-y-4" onSubmit={handleSubmit}>
@@ -153,55 +153,55 @@ export default function ContactSection() {
               <input
                 name="firstName"
                 required
-                placeholder="Company Name"
+                placeholder="কোম্পানির নাম"
                 className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
               />
               <input
                 name="lastName"
-                placeholder="Website Type"
+                placeholder="ওয়েবসাইট টাইপ"
                 className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
               />
             </div>
             <input
               name="companyName"
-              placeholder="Project Timeline {in weeks}"
+              placeholder="প্রজেক্টের টাইমলাইন"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
             />
             <input
               name="email"
               type="email"
               required
-              placeholder="Email"
+              placeholder="ইমেইল"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
             />
             <input
               name="phone"
               type="tel"
-              placeholder="Whatsapp Number"
+              placeholder="ফোন নাম্বার"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
             />
             <textarea
               name="message"
               rows={4}
               required
-              placeholder="Detailed Requirements"
+              placeholder="বিস্তারিত আবেদন"
               className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400 resize-none"
             />
 
             <div className="flex flex-col items-center gap-4">
               <Button
-                text={status === "sending" ? "Sending..." : "Submit"}
+                text={status === "sending" ? "Sending..." : "Confirm"}
                 disabled={status === "sending"}
               />
 
               {status === "success" && (
                 <p className="text-teal-400 text-sm">
-                  Thank you! Your message has been sent.
+                  ধন্যবাদ! আপনার বার্তা পাঠানো হয়েছে।
                 </p>
               )}
               {status === "error" && (
                 <p className="text-red-400 text-sm">
-                  Failed to send message. Please try again.
+                  বার্তা পাঠাতে ব্যর্থ। দয়া করে আবার চেষ্টা করুন。
                 </p>
               )}
             </div>
