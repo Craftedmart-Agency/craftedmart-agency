@@ -67,6 +67,7 @@ export default function ContactSection() {
     };
 
     try {
+      // ১. আপনার মূল কনসাল্টিং বা লিড সেভ করার এপিআই কল
       const response = await fetch("/api/consulting", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -74,6 +75,19 @@ export default function ContactSection() {
       });
 
       if (response.ok) {
+        // ২. ফর্ম সফলভাবে সাবমিট হলে Facebook Conversions API (CAPI) এ ইভেন্ট পাঠানো
+        await fetch("/api/fb-conversion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            eventName: "Lead", // আপনি চাইলে এখানে "Lead" বা কাস্টম ইভেন্ট নাম দিতে পারেন
+            userData: {
+              email: data.email,
+              phone: data.phone,
+            },
+          }),
+        }).catch((err) => console.log("CAPI error:", err));
+
         setStatus("success");
         (e.target as HTMLFormElement).reset();
       } else {
