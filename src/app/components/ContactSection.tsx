@@ -158,7 +158,7 @@ export default function ContactSection() {
 
         {/* Right Side: Form */}
         <div className="bg-gradient-to-br from-gray-900 to-black rounded-lg p-8 shadow-2xl border border-gray-800">
-          <h3 className="text-sm font-bold mb-6 text-center text-white/90 uppercase tracking-wider">
+          <h3 className="text-md font-bold text-center text-white/90 uppercase tracking-wider mt-4 mb-6">
             আপনার <span className="text-orange-600"> ওয়েবসাইট </span> প্রজেক্টের প্রাথমিক বুকিং সম্পন্ন করুন!
           </h3>
 
@@ -210,12 +210,12 @@ export default function ContactSection() {
 
               {status === "success" && (
                 <p className="text-teal-400 text-sm">
-                  ধন্যবাদ! আপনার বার্তা পাঠানো হয়েছে।
+                  ধন্যবাদ! আপনার ডাটা আমরা পেয়েছি। আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।
                 </p>
               )}
               {status === "error" && (
                 <p className="text-red-400 text-sm">
-                  বার্তা পাঠাতে ব্যর্থ। দয়া করে আবার চেষ্টা করুন。
+                  বার্তা পাঠাতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন。
                 </p>
               )}
             </div>
