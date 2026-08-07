@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Button from "./shared/Button";
 import Link from "next/link";
 
@@ -9,11 +9,43 @@ interface AccordionItem {
   content: string;
 }
 
+interface FormValidationData {
+  fullName: string;
+  companyName: string;
+  email: string;
+  whatsapp: string;
+  service: string | null;
+  budget: string | null;
+  deadline: string | null;
+  description: string;
+  hasDesign: string | null;
+}
+
+// ফেক / ডিসপোজাবল ইমেইল প্রোভাইডারের লিস্ট
+const DISPOSABLE_EMAIL_DOMAINS = [
+  "tempmail.com",
+  "guerrillamail.com",
+  "10minutemail.com",
+  "mailinator.com",
+  "yopmail.com",
+  "trashmail.com",
+];
+
 export default function ContactSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [status, setStatus] = useState<
     "idle" | "sending" | "success" | "error"
   >("idle");
+  const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const [hasAlreadySubmitted, setHasAlreadySubmitted] = useState<boolean>(false);
+
+  // পেজ লোড হলে LocalStorage চেক করবে
+  useEffect(() => {
+    const isSubmitted = localStorage.getItem("form_submitted");
+    if (isSubmitted) {
+      setHasAlreadySubmitted(true);
+    }
+  }, []);
 
   const steps: AccordionItem[] = [
     {
@@ -52,22 +84,102 @@ export default function ContactSection() {
     setOpenIndex((prev) => (prev === index ? null : index));
   };
 
+  // ফর্ম ভ্যালিডেশন চেক
+  const validateForm = (data: FormValidationData) => {
+    const newErrors: { [key: string]: string } = {};
+
+    const fullName = data.fullName.trim();
+    const email = data.email.trim();
+    const whatsapp = data.whatsapp.trim();
+    const description = data.description.trim();
+
+    // ১. নাম পরীক্ষা (কমপক্ষে ৩ অক্ষর)
+    if (fullName.length < 3) {
+      newErrors.fullName =
+        "Please enter your valid full name (at least 3 characters).";
+    }
+
+    // ২. ইমেইল পরীক্ষা ও ফেক ইমেইল ডোমেইন ফিল্টার
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!email || !emailRegex.test(email)) {
+      newErrors.email = "Please enter a valid email address.";
+    } else {
+      const domain = email.split("@")[1]?.toLowerCase();
+      if (DISPOSABLE_EMAIL_DOMAINS.includes(domain)) {
+        newErrors.email = "Temporary/Disposable emails are not allowed.";
+      }
+    }
+
+    // ৩. হোয়াটসঅ্যাপ/ফোন নম্বর পরীক্ষা
+    const phoneCleaned = whatsapp.replace(/[\s\-\(\)]/g, "");
+    const phoneRegex = /^(\+?\d{1,4})?\d{8,14}$/;
+    if (
+      !phoneCleaned ||
+      !phoneRegex.test(phoneCleaned) ||
+      phoneCleaned.length < 10
+    ) {
+      newErrors.whatsapp =
+        "Enter a valid WhatsApp/Phone number with country code.";
+    }
+
+    // ৪. সার্ভিস নির্বাচন
+    if (!data.service) {
+      newErrors.service = "Please select a service.";
+    }
+
+    // ৫. বাজেট নির্বাচন
+    if (!data.budget) {
+      newErrors.budget = "Please select your budget package.";
+    }
+
+    // ৬. ডেডলাইন নির্বাচন
+    if (!data.deadline) {
+      newErrors.deadline = "Please select a project timeline.";
+    }
+
+    // ৭. ডিসক্রিপশন (কমপক্ষে ১৫ অক্ষর)
+    if (description.length < 15) {
+      newErrors.description =
+        "Please describe your project briefly (at least 15 characters).";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setStatus("sending");
+    setErrors({});
 
     const formData = new FormData(e.currentTarget);
-    const data = {
-      firstName: formData.get("firstName"),
-      type: formData.get("lastName"),
-      projectTimeline: formData.get("companyName"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      message: formData.get("message"),
+
+    // Anti-Spam Honeypot Check
+    const botWebsiteField = formData.get("website_url_hp");
+    if (botWebsiteField) {
+      setStatus("success");
+      return;
+    }
+
+    const data: FormValidationData = {
+      fullName: (formData.get("fullName") as string | null)?.trim() ?? "",
+      companyName: (formData.get("companyName") as string | null)?.trim() ?? "",
+      email: (formData.get("email") as string | null)?.trim() ?? "",
+      whatsapp: (formData.get("whatsapp") as string | null)?.trim() ?? "",
+      service: (formData.get("service") as string | null)?.trim() ?? null,
+      budget: (formData.get("budget") as string | null)?.trim() ?? null,
+      deadline: (formData.get("deadline") as string | null)?.trim() ?? null,
+      description: (formData.get("description") as string | null)?.trim() ?? "",
+      hasDesign: (formData.get("hasDesign") as string | null)?.trim() ?? null,
     };
 
+    if (!validateForm(data)) {
+      return;
+    }
+
+    setStatus("sending");
+
     try {
-      // ১. আপনার মূল কনসাল্টিং বা লিড সেভ করার এপিআই কল
+      // ১. কনসাল্টিং বা লিড সেভ করার এপিআই কল
       const response = await fetch("/api/consulting", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -75,25 +187,34 @@ export default function ContactSection() {
       });
 
       if (response.ok) {
-        // ২. ফর্ম সফলভাবে সাবমিট হলে Facebook Conversions API (CAPI) এ ইভেন্ট পাঠানো
+        // সাবমিট সফল হলে LocalStorage-এ সেট
+        localStorage.setItem("form_submitted", "true");
+
+        // ২. Facebook CAPI এ ইভেন্ট পাঠানো
         await fetch("/api/fb-conversion", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            eventName: "Lead", // আপনি চাইলে এখানে "Lead" বা কাস্টম ইভেন্ট নাম দিতে পারেন
+            eventName: "Lead",
             userData: {
               email: data.email,
-              phone: data.phone,
+              phone: data.whatsapp,
             },
           }),
         }).catch((err) => console.log("CAPI error:", err));
 
         setStatus("success");
+        setHasAlreadySubmitted(true);
         (e.target as HTMLFormElement).reset();
       } else {
+        const errorRes = await response.json().catch(() => null);
+        if (errorRes?.error) {
+          setErrors({ form: errorRes.error });
+        }
         setStatus("error");
       }
-    } catch (err) {
+    } catch (error) {
+      console.error("Contact form submission failed:", error);
       setStatus("error");
     }
   };
@@ -119,7 +240,7 @@ export default function ContactSection() {
 
           <div className="mb-8 flex justify-start">
             <Link
-              href="tel:+8801815149399"
+              href="tel:+8801633317934"
               className="inline-block border border-teal-400 text-teal-400 font-semibold px-3 md:px-6 py-3 rounded hover:bg-teal-400 hover:text-black transition"
             >
               Call Us Now: +880 1633317934
@@ -134,7 +255,9 @@ export default function ContactSection() {
                   className="w-full flex items-center justify-between pr-5 text-left"
                 >
                   <span
-                    className={`font-semibold transition-colors ${openIndex === i ? "text-teal-300" : "text-teal-400"}`}
+                    className={`font-semibold transition-colors ${
+                      openIndex === i ? "text-teal-300" : "text-teal-400"
+                    }`}
                   >
                     {step.title}
                   </span>
@@ -143,7 +266,9 @@ export default function ContactSection() {
                   </span>
                 </button>
                 <div
-                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${openIndex === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
+                    openIndex === i ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+                  }`}
                 >
                   <div className="overflow-hidden">
                     <p className="text-gray-400 mt-2 text-xs leading-relaxed">
@@ -157,69 +282,309 @@ export default function ContactSection() {
         </div>
 
         {/* Right Side: Form */}
-        <div className="bg-gradient-to-br from-gray-900 to-black rounded-lg p-8 shadow-2xl border border-gray-800">
-          <h3 className="text-md font-bold text-center text-white/90 uppercase tracking-wider mt-4 mb-6">
-            আপনার <span className="text-orange-600"> ওয়েবসাইট </span> প্রজেক্টের প্রাথমিক বুকিং সম্পন্ন করুন!
-          </h3>
+        <div className="w-full max-w-[720px] rounded-[28px] border border-fuchsia-400/20 bg-[linear-gradient(135deg,rgba(17,24,39,0.98),rgba(88,28,135,0.95),rgba(15,23,42,0.98))] p-4 shadow-[0_20px_80px_rgba(168,85,247,0.25)] backdrop-blur-xl sm:p-8 md:max-w-none">
+          <div className="mb-6 rounded-2xl border border-fuchsia-400/30 bg-[linear-gradient(90deg,rgba(244,114,182,0.18),rgba(45,212,191,0.18),rgba(96,165,250,0.18))] px-4 py-3 text-center">
+            <h3 className="text-sm font-bold uppercase tracking-[0.25em] text-white/90">
+              আপনার <span className="text-cyan-300">ওয়েবসাইট</span> প্রজেক্টের
+              প্রাথমিক বুকিং সম্পন্ন{" "}
+              {status === "success" || hasAlreadySubmitted
+                ? "হয়েছে!"
+                : "করুন!"}
+            </h3>
+          </div>
 
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <input
-                name="firstName"
-                required
-                placeholder="কোম্পানির নাম"
-                className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
-              />
-              <input
-                name="lastName"
-                placeholder="ওয়েবসাইট টাইপ"
-                className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
-              />
-            </div>
-            <input
-              name="companyName"
-              placeholder="প্রজেক্টের টাইমলাইন"
-              className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
-            />
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="ইমেইল"
-              className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
-            />
-            <input
-              name="phone"
-              type="tel"
-              placeholder="ফোন নাম্বার"
-              className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400"
-            />
-            <textarea
-              name="message"
-              rows={4}
-              required
-              placeholder="বিস্তারিত আবেদন"
-              className="bg-transparent border border-gray-600 p-3 rounded text-sm w-full focus:outline-none focus:border-teal-400 resize-none"
-            />
-
-            <div className="flex flex-col items-center gap-4">
-              <Button
-                text={status === "sending" ? "Sending..." : "Confirm"}
-                disabled={status === "sending"}
-              />
-
-              {status === "success" && (
-                <p className="text-teal-400 text-sm">
-                  ধন্যবাদ! আপনার ডাটা আমরা পেয়েছি। আমাদের একজন প্রতিনিধি শীঘ্রই আপনার সাথে যোগাযোগ করবেন।
+          {status === "success" || hasAlreadySubmitted ? (
+            <div className="flex min-h-[540px] items-center justify-center rounded-[24px] border border-cyan-400/25 bg-[radial-gradient(circle_at_top,_rgba(45,212,191,0.22),_transparent_55%),radial-gradient(circle_at_bottom_right,_rgba(236,72,153,0.2),_transparent_40%),linear-gradient(135deg,rgba(15,23,42,0.98),rgba(2,6,23,0.95),rgba(88,28,135,0.95))] p-8 text-center shadow-[0_0_50px_rgba(45,212,191,0.16)]">
+              <div className="max-w-md">
+                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-teal-400/15 text-3xl shadow-lg shadow-teal-400/20 text-teal-400">
+                  ✓
+                </div>
+                <h4 className="mb-3 text-2xl font-semibold text-white">
+                  ধন্যবাদ!
+                </h4>
+                <p className="text-sm leading-7 text-gray-300">
+                  আপনার তথ্যগুলো আমরা পেয়েছি। আমাদের একজন প্রতিনিধি শীঘ্রই
+                  আপনার সাথে যোগাযোগ করবেন।
                 </p>
-              )}
-              {status === "error" && (
-                <p className="text-red-400 text-sm">
-                  বার্তা পাঠাতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন。
-                </p>
-              )}
+              </div>
             </div>
-          </form>
+          ) : (
+            <form className="space-y-4 text-sm" onSubmit={handleSubmit}>
+              {/* Honeypot field */}
+              <input
+                type="text"
+                name="website_url_hp"
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+              />
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">
+                    পূর্ণ নাম *
+                  </label>
+                  <input
+                    name="fullName"
+                    required
+                    placeholder="আপনার পূর্ণ নাম"
+                    className={`border ${
+                      errors.fullName ? "border-red-500" : "border-cyan-400/30"
+                    } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] [&:-webkit-autofill]:border-amber-300 [&:-webkit-autofill]:bg-slate-950/80 [&:-webkit-autofill]:text-white [&:-webkit-autofill]:shadow-[0_0_0_30px_rgba(2,6,23,0.95)_inset] [color-scheme:dark]`}
+                  />
+                  {errors.fullName && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.fullName}
+                    </p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">
+                    কোম্পানির নাম
+                  </label>
+                  <input
+                    name="companyName"
+                    placeholder="আপনার কোম্পানি লিমিটেড"
+                    className="border border-cyan-400/30 bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 [color-scheme:dark]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">
+                    ইমেইল *
+                  </label>
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="example@mail.com"
+                    className={`border ${
+                      errors.email ? "border-red-500" : "border-cyan-400/30"
+                    } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] [&:-webkit-autofill]:border-amber-300 [&:-webkit-autofill]:bg-slate-950/80 [&:-webkit-autofill]:text-white [&:-webkit-autofill]:shadow-[0_0_0_30px_rgba(2,6,23,0.95)_inset] [color-scheme:dark]`}
+                  />
+                  {errors.email && (
+                    <p className="text-red-500 text-xs mt-1">{errors.email}</p>
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">
+                    হোয়াটসঅ্যাপ নাম্বার *
+                  </label>
+                  <input
+                    name="whatsapp"
+                    type="tel"
+                    required
+                    placeholder="+880 1XXXXXXXXX"
+                    className={`border ${
+                      errors.whatsapp ? "border-red-500" : "border-cyan-400/30"
+                    } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] [&:-webkit-autofill]:border-amber-300 [&:-webkit-autofill]:bg-slate-950/80 [&:-webkit-autofill]:text-white [&:-webkit-autofill]:shadow-[0_0_0_30px_rgba(2,6,23,0.95)_inset] [color-scheme:dark]`}
+                  />
+                  {errors.whatsapp && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.whatsapp}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">
+                  আপনি কোন সেবা চান? *
+                </label>
+                <select
+                  name="service"
+                  required
+                  className={`border ${
+                    errors.service ? "border-red-500" : "border-cyan-400/30"
+                  } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] cursor-pointer [color-scheme:dark]`}
+                >
+                  <option
+                    value="Website Design"
+                    className="bg-black text-white/90"
+                  >
+                    ইউআই/ইউএক্স ডিজাইন
+                  </option>
+                  <option
+                    value="Web Development"
+                    className="bg-black text-white/90"
+                  >
+                    ওয়েব ডেভেলপমেন্ট
+                  </option>
+                  <option value="E-commerce" className="bg-black text-white/90">
+                    ই-কমার্স ডেভেলপমেন্ট
+                  </option>
+                  <option value="Landing Page" className="bg-black text-white/90">
+                    ল্যান্ডিং পেজ
+                  </option>
+                  <option
+                    value="Custom Web App"
+                    className="bg-black text-white/90"
+                  >
+                    কাস্টম ওয়েব অ্যাপ
+                  </option>
+                  <option
+                    value="Website Redesign"
+                    className="bg-black text-white/90"
+                  >
+                    ওয়েবসাইট রিডিজাইন
+                  </option>
+                </select>
+                {errors.service && (
+                  <p className="text-red-500 text-xs mt-1">{errors.service}</p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {/* Estimated Budget Select */}
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">
+                    আনুমানিক বাজেট *
+                  </label>
+                  <select
+                    name="budget"
+                    required
+                    className={`border ${
+                      errors.budget ? "border-red-500" : "border-cyan-400/30"
+                    } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] cursor-pointer [color-scheme:dark]`}
+                  >
+                    <option
+                      value="Starter Web Package (7000 - 15000 BDT)"
+                      className="bg-black text-white/90"
+                    >
+                      স্টার্টার ওয়েব প্যাকেজ (7000 - 15000 BDT)
+                    </option>
+                    <option
+                      value="Growth Package (15000 - 30000 BDT)"
+                      className="bg-black text-white/90"
+                    >
+                      গ্রোথ প্যাকেজ (15000 - 30000 BDT)
+                    </option>
+                    <option
+                      value="Premium Package (30000 - 50000 BDT)"
+                      className="bg-black text-white/90"
+                    >
+                      প্রিমিয়াম প্যাকেজ (30000 - 50000 BDT)
+                    </option>
+                    <option
+                      value="Custom Quote"
+                      className="bg-black text-white/90"
+                    >
+                      কাস্টম কোট
+                    </option>
+                  </select>
+                  {errors.budget && (
+                    <p className="text-red-500 text-xs mt-1">{errors.budget}</p>
+                  )}
+                </div>
+
+                {/* Project Deadline Select */}
+                <div>
+                  <label className="block text-xs text-gray-400 mb-1">
+                    প্রজেক্ট ডেডলাইন *
+                  </label>
+                  <select
+                    name="deadline"
+                    required
+                    className={`border ${
+                      errors.deadline ? "border-red-500" : "border-cyan-400/30"
+                    } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] cursor-pointer [color-scheme:dark]`}
+                  >
+                    <option
+                      value="1 Week"
+                      className="bg-black text-white/90"
+                    >
+                      ১ সপ্তাহ
+                    </option>
+                    <option
+                      value="2 Weeks"
+                      className="bg-black text-white/90"
+                    >
+                      ২ সপ্তাহ
+                    </option>
+                    <option
+                      value="Custom Timeline"
+                      className="bg-black text-white/90"
+                    >
+                      কাস্টম টাইমলাইন
+                    </option>
+                  </select>
+                  {errors.deadline && (
+                    <p className="text-red-500 text-xs mt-1">
+                      {errors.deadline}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">
+                  আপনার আগে থেকেই ডিজাইন আছে?
+                </label>
+                <div className="flex gap-6 mt-2 text-gray-300">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasDesign"
+                      value="Yes"
+                      className="accent-teal-400"
+                    />
+                    হ্যাঁ
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="hasDesign"
+                      value="No"
+                      defaultChecked
+                      className="accent-teal-400"
+                    />
+                    না
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs text-gray-400 mb-1">
+                  প্রজেক্টের সংক্ষিপ্ত বর্ণনা *
+                </label>
+                <textarea
+                  name="description"
+                  rows={4}
+                  required
+                  placeholder="আপনার প্রজেক্টের লক্ষ্য এবং প্রয়োজনীয়তা সম্পর্কে আরও বলুন..."
+                  className={`border ${
+                    errors.description ? "border-red-500" : "border-cyan-400/30"
+                  } bg-slate-950/70 p-3 rounded-xl text-sm w-full text-white placeholder:text-gray-500 focus:outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/30 active:border-amber-300 focus:shadow-[0_0_0_3px_rgba(251,191,36,0.2)] [&:-webkit-autofill]:border-amber-300 [&:-webkit-autofill]:bg-slate-950/80 [&:-webkit-autofill]:text-white [&:-webkit-autofill]:shadow-[0_0_0_30px_rgba(2,6,23,0.95)_inset] [color-scheme:dark] resize-none`}
+                />
+                {errors.description && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.description}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col items-center gap-4 pt-2">
+                <Button
+                  text={status === "sending" ? "Sending..." : "Confirm"}
+                  disabled={status === "sending"}
+                />
+
+                {errors.form && (
+                  <p className="text-red-400 text-sm text-center">
+                    {errors.form}
+                  </p>
+                )}
+
+                {status === "error" && !errors.form && (
+                  <p className="text-red-400 text-sm text-center">
+                    বার্তা পাঠাতে ব্যর্থ। অনুগ্রহ করে আবার চেষ্টা করুন।
+                  </p>
+                )}
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>
