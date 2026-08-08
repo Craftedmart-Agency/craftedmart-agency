@@ -1,6 +1,5 @@
 import Banner from "./components/Banner";
 import Choose from "./components/Choose";
-import ContactSection from "./components/ContactSection";
 import ServicesSection from "./components/Services";
 import WhatWeDo from "./components/Whatwedo";
 import Projects from "./components/Projects";
@@ -19,7 +18,6 @@ export default function Home() {
       <Projects/>
       <PricingPlans/>
       <WhatWeDo/>
-      <ContactSection/>
     </div>
   );
 }
