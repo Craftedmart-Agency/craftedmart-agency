@@ -282,7 +282,7 @@ export default function ContactSection() {
         </div>
 
         {/* Right Side: Form */}
-        <div className="w-full max-w-[720px] rounded-[28px] border border-fuchsia-400/20 bg-[linear-gradient(135deg,rgba(17,24,39,0.98),rgba(88,28,135,0.95),rgba(15,23,42,0.98))] p-4 shadow-[0_20px_80px_rgba(168,85,247,0.25)] backdrop-blur-xl sm:p-8 md:max-w-none">
+        <div className="w-full max-w-[720px] rounded-[28px] border border-fuchsia-400/20 bg-[linear-gradient(135deg,rgba(17,24,39,0.98),rgba(88,28,135,0.95),rgba(15,23,42,0.98))] p-4 backdrop-blur-xl sm:p-8 md:max-w-none">
           <div className="mb-6 rounded-2xl border border-fuchsia-400/30 bg-[linear-gradient(90deg,rgba(244,114,182,0.18),rgba(45,212,191,0.18),rgba(96,165,250,0.18))] px-4 py-3 text-center">
             <h3 className="text-sm font-bold uppercase tracking-[0.25em] text-white/90">
               আপনার <span className="text-cyan-300">ওয়েবসাইট</span> প্রজেক্টের
