@@ -188,16 +188,7 @@ export default function ContactSection() {
 
       if (response.ok) {
         // সাবমিট সফল হলে LocalStorage-এ সেট
-        // localStorage.setItem("form_submitted", "true");
-
-        if (typeof window !== "undefined") {
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({
-            event: "lead_form_submitted",
-            service: data.service,
-            budget: data.budget,
-          });
-        }
+        localStorage.setItem("form_submitted", "true");
 
         // ২. Facebook CAPI এ ইভেন্ট পাঠানো
         await fetch("/api/fb-conversion", {
