@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { GoogleTagManager } from "@next/third-parties/google";
-import Script from "next/script";
 import { Poppins } from "next/font/google";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -45,7 +43,6 @@ export default function RootLayout({
           content="t0xjxmtg0hgj22j09kua2d10lwi3gk"
         />
       </head>
-      <GoogleTagManager gtmId="GTM-PPRWMG8N" />
 
 
       <body
