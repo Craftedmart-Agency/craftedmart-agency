@@ -91,7 +91,7 @@ export default function ContactSection() {
     const fullName = data.fullName.trim();
     const email = data.email.trim();
     const whatsapp = data.whatsapp.trim();
-    const description = data.description.trim();
+    
 
     // ১. নাম পরীক্ষা (কমপক্ষে ৩ অক্ষর)
     if (fullName.length < 3) {
@@ -135,12 +135,6 @@ export default function ContactSection() {
     // ৬. ডেডলাইন নির্বাচন
     if (!data.deadline) {
       newErrors.deadline = "Please select a project timeline.";
-    }
-
-    // ৭. ডিসক্রিপশন (কমপক্ষে ১৫ অক্ষর)
-    if (description.length < 15) {
-      newErrors.description =
-        "Please describe your project briefly (at least 15 characters).";
     }
 
     setErrors(newErrors);
@@ -561,7 +555,6 @@ export default function ContactSection() {
                 <textarea
                   name="description"
                   rows={4}
-                  required
                   placeholder="আপনার প্রজেক্টের লক্ষ্য এবং প্রয়োজনীয়তা সম্পর্কে আরও বলুন..."
                   className={`border ${
                     errors.description ? "border-red-500" : "border-cyan-400/30"
