@@ -21,6 +21,12 @@ interface FormValidationData {
   hasDesign: string | null;
 }
 
+declare global {
+  interface Window {
+    dataLayer?: Array<Record<string, unknown>>;
+  }
+}
+
 // ফেক / ডিসপোজাবল ইমেইল প্রোভাইডারের লিস্ট
 const DISPOSABLE_EMAIL_DOMAINS = [
   "tempmail.com",

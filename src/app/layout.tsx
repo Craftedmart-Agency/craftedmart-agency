@@ -6,6 +6,7 @@ import LoadingProvider from "./providers/LoadingProvider";
 import { AuthProvider } from "./context/AuthContext";
 import { ModalProvider } from "./components/Modal/ModalProvider";
 import WhatsAppButton from "./components/WhatsappButton";
+// @ts-expect-error Next.js processes this stylesheet import at build time.
 import "./globals.css";
 
 export const metadata: Metadata = {
